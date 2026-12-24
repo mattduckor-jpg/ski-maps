@@ -1,8 +1,8 @@
 {
- "name": "Beaver Creek trail map",
- "short_name": "Beaver Creek",
- "id": "./",
- "start_url": "./",
+ "name": "Duckor Ski",
+ "short_name": "Duckor Ski",
+ "id": "../",
+ "start_url": "../",
  "scope": "../",
  "display": "standalone",
  "background_color": "#fbfcfd",

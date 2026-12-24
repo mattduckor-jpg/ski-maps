@@ -1,5 +1,5 @@
 // Keeps the list of mountains on the phone. Live status is fetched by the page and saved separately.
-const PRE="skimap-home-",VERSION=PRE+"a9ec97f251",FILES=["./", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png", "beaver-creek.jpg", "copper.jpg"];
+const PRE="skimap-home-",VERSION=PRE+"f89cf13f3e",FILES=["./", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png", "beaver-creek.jpg", "copper.jpg"];
 self.addEventListener("install",e=>e.waitUntil(caches.open(VERSION).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:"reload"})))).then(()=>self.skipWaiting())));
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith(PRE)&&k!==VERSION).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 // only the home page: each mountain folder looks after itself
