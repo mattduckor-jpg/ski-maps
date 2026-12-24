@@ -31,7 +31,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
 .fab button{width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:#fff;box-shadow:0 1px 5px #0003;display:grid;place-items:center;padding:0}
 .fab svg{width:24px;height:24px;fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
 .fab [aria-pressed=true]{background:#1467d8}.fab [aria-pressed=true] svg{stroke:#fff}
-#views{position:absolute;left:12px;top:12px;display:flex;background:#fff;border-radius:24px;padding:3px;box-shadow:0 1px 5px #0004}#views button{border:0;background:none;min-height:42px;padding:0 16px;white-space:nowrap;border-radius:21px;font-weight:700}#views:has([data-v=back]:not([hidden])) button{padding:0 12px}#views [aria-pressed=true]{background:var(--pine);color:#fff}
+#views{position:absolute;left:12px;top:12px;display:flex;background:#fff;border-radius:24px;padding:3px;box-shadow:0 1px 5px #0004}#views button{border:0;background:none;min-height:42px;padding:0 16px;white-space:nowrap;border-radius:21px;font-weight:700}#views [aria-pressed=true]{background:var(--pine);color:#fff}
 #key{position:absolute;left:12px;bottom:26px;font-size:14px;background:#ffffffe0;border-radius:8px;padding:0 12px}#key summary{min-height:40px;display:flex;align-items:center;font-weight:700;font-size:16px;cursor:pointer;list-style:none}#key summary::-webkit-details-marker{display:none}#key[open]{padding-bottom:8px}
 #key span{display:flex;align-items:center;gap:8px}#key i{width:26px;border-top:4px solid #1c62c4}#key .c i{border-top:2px dashed #7e8a94}#key .p i{border-top:4px dashed #1c62c4}#key .l i{border-top:5px solid #ffd000;box-shadow:0 0 0 1px #2b2400}#key .x i{height:5px;border:0;background:repeating-linear-gradient(90deg,#e3cf86 0 6px,#3a3520 6px 10px);box-shadow:0 0 0 1px #3a3520}
 #mapbox:has(#near:not([hidden])) #key,#app:has(#detail:not([hidden])) #key,#app:has(#showlist[aria-expanded=true]) #key{display:none}
@@ -74,7 +74,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
 <div id="mapbox">
   <canvas id="map" aria-label="Trail map. Use the trail list for a text version."></canvas>
   <canvas id="fx" aria-hidden="true"></canvas>
-  <div id="views" role="group" aria-label="Map style"><button data-v="classic" aria-pressed="true">Classic</button><button data-v="back" aria-pressed="false" hidden>Back side</button><button data-v="earth" aria-pressed="false">Earth</button></div>
+  <div id="views" role="group" aria-label="Side of the mountain" hidden><button data-v="classic" aria-pressed="true">Front</button><button data-v="back" aria-pressed="false">Back</button></div>
   <details id="key"><summary>Key</summary><span><i></i>Open trail</span><span class="p"><i></i>Partly open trail</span><span class="c"><i></i>Closed or not reported</span><span class="l"><i></i>Lift open, pin shows wait</span><span class="x"><i></i>Lift closed</span></details>
   <div class="fab">
     <button id="fit" aria-label="Show whole mountain"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
@@ -96,7 +96,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
   <div id="chips">
     <button id="showlist" aria-expanded="false">Trail list</button>
     <button id="food" aria-pressed="false"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 3v6a3 3 0 006 0V3M8 3v18M17 21V3c-3 2-3 8 0 10"/></svg>Food</button>
-    <button id="b-plan">Plan</button><button id="b-day">My day</button><button id="b-fam">Family</button>
+    <button id="b-plan">Plan</button><button id="b-fam">Family</button>
     <button data-f="open" aria-pressed="false">Open only</button>
     <button data-f="veg" aria-pressed="false" hidden>Vegetarian</button>
     <button data-f="gf" aria-pressed="false" hidden>Gluten-free</button>
@@ -106,7 +106,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
     <button data-f="Black" aria-pressed="false"><svg class="d" viewBox="0 0 14 14"><path d="M7 0l6 7-6 7-6-7z" fill="#111"/></svg>Black</button>
   </div>
   <section id="list"><input id="q" type="search" placeholder="Find a trail or lift" aria-label="Find a trail or lift" autocomplete="off"><div id="rows"></div>
-  <p id="about">Status comes from the resort's published terrain report. Posted signs, ropes and ski patrol always override this map. Both mountain pictures are illustrations built from USGS summer aerial photos and trail elevations. The peaks behind the resort in Classic view are invented. Tree cover, slopes and cliffs between trails are approximate, so don't use it to judge off-trail terrain or snow cover.</p></section>
+  <p id="about">Status comes from the resort's published terrain report. Posted signs, ropes and ski patrol always override this map. The mountain pictures are illustrations built from USGS summer aerial photos and trail elevations, and the far peaks are invented. Tree cover, slopes and cliffs between trails are approximate, so don't use it to judge off-trail terrain or snow cover.</p></section>
 </div>
 </div>
 <div id="dark" hidden><div id="dk"></div><p>Recording. Press and hold to unlock.</p></div>
@@ -170,7 +170,7 @@ const cv=$('map'),cx=cv.getContext('2d');let W=0,H=0,v={x:0,y:0,k:.1},kmin=.03;
 const mine=o=>view!=='back'||!real||!!o.b,LF=()=>M.lifts.filter(mine),PLC=()=>N.places||M.places,inBack=p=>!!M.back&&p[0]>-2350&&p[0]<200&&p[1]>1270&&p[1]<3000;
 const side=(pts,go)=>{if(view==='back'&&pts.some(p=>!inBack(p))){setView('classic');return true}if(go&&view==='classic'&&M.back&&pts.length&&pts.every(inBack)){setView('back');return true}return false};
 let bb;const reproj=()=>{for(const o of[...M.runs,...M.lifts,...M.food.filter(q=>q.p)])o.v=o.p.map(proj);bb=M.runs.filter(mine).flatMap(r=>r.v).reduce((b,p)=>[Math.min(b[0],p[0]),Math.min(b[1],p[1]),Math.max(b[2],p[0]),Math.max(b[3],p[1])],[1e9,1e9,-1e9,-1e9])};
-const E=M.pano,VW={classic:{...M.classic,src:'classic.webp',max:1.7},earth:{...M.pano,src:'mountain.webp',max:1.6}};if(M.back){VW.back={...M.back,src:'back.webp',max:1.9};document.querySelector('[data-v=back]').hidden=false}let view='classic',N=VW.classic,real=true;
+const E=M.pano,VW={classic:{...M.classic,src:'classic.webp',max:1.7}};if(M.back){VW.back={...M.back,src:'back.webp',max:1.9};$('views').hidden=false}let view='classic',N=VW.classic,real=true;
 const bl=(G,p)=>{const X=Math.max(0,Math.min(E.g[0].length-1.001,(p[0]-E.x0)/E.gs)),Y=Math.max(0,Math.min(E.g.length-1.001,(p[1]-E.y0)/E.gs)),i=X|0,j=Y|0,a=X-i,b=Y-j;return(G[j][i]*(1-a)+G[j][i+1]*a)*(1-b)+(G[j+1][i]*(1-a)+G[j+1][i+1]*a)*b},gz=p=>bl(E.g,p);
 const proj=p=>real?[N.r?-p[1]:-p[0],-(((N.r?-p[0]:p[1])-N.y0)*N.sp+((p[3]??gz(p))+(N.o?bl(N.o,p):0)-N.z0)*N.cz)]:[p[0],p[1]];
 const f=()=>!real&&rot?-1:1;
@@ -187,7 +187,7 @@ function shot(){const n=N;if(n.img)return;const p=n.img=new Image;n.mips=[];
   p.onerror=()=>{n.img=null;if(N===n){real=false;reproj();$('north').hidden=false;$('when').title='';fit()}};p.src=n.src}
 function setView(k,keep){if(k==='back'||view==='back')keep=0;if(!VW[k])k='classic';if(k==='back'&&eat){setEat(false)}if(W&&N.ok&&k!==view&&FX.move){const c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;c.getContext('2d').drawImage(cv,0,0);c.className='fade';$('fx').after(c);setTimeout(()=>c.style.opacity=0,VW[k].ok?30:450);setTimeout(()=>c.remove(),1200)}fly=null;endSki();let b=null,m=1e18;const c=[v.x,v.y];if(keep)for(const o of M.runs)o.v.forEach((q,i)=>{const d=(q[0]-c[0])**2+(q[1]-c[1])**2;if(d<m){m=d;b=o.p[i]}});
   view=k;N=VW[k];real=true;$('north').hidden=true;reproj();if(me)me.v=proj(me.p);shot();for(const x of $('views').children)x.setAttribute('aria-pressed',x.dataset.v===k);
-  const z=v.k;start();if(keep&&b){v.k=Math.max(kmin,z);[v.x,v.y]=proj(b);clampv()}try{localStorage.setItem(KEY+'-view',k)}catch{}draw()}
+  const z=v.k;start();if(keep&&b){v.k=Math.max(kmin,z);[v.x,v.y]=proj(b);clampv()}draw()}
 // opening frame: fill the screen with mountain, pan sideways for the rest
 function start(){fit();if(view!=='earth'&&real){const p=proj(PLC()[0].p),k=Math.max(kmin,Math.min(H/N.h*1.02,view==='back'?W/1900:W/3600));v.k=k;v.x=p[0]+(view==='back'?-60:M.dx??250);v.y=-(N.bot+N.h)+H/2/k;clampv()}home=v.k;draw()}
 let home=0;let raf=0;const draw=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;paint()})};
@@ -374,7 +374,7 @@ const pickLift=l=>({kind:'lift',name:'L'+l.n.replace(/ Express.*| Lift$/,''),geo
 function choose(s,go){if(go&&s.geo.length)side(s.geo.flatMap(o=>o.p),s.kind!=='food');sel=s;detail();if(go&&s.geo.length){if(innerWidth<800)setList(false);size();glide(()=>{const p=s.geo.flatMap(o=>o.v),X=p.map(q=>q[0]),Y=p.map(q=>q[1]),a=Math.min(...X),b=Math.max(...X),c=Math.min(...Y),d=Math.max(...Y);v.x=(a+b)/2;v.y=(c+d)/2;v.k=Math.max(kmin,Math.min(s.kind==='food'?.2:.9,.7*W/(b-a+80),.7*H/(d-c+80)));clampv()},750)}draw()}
 const ft=m=>Math.round(m*3.28084).toLocaleString('en-US')+' ft',clk=s=>{const[h,m]=String(s).split(':');return isNaN(h)?'':`${h%12||12}:${m} ${h<12?'AM':'PM'}`};
 function detail(){
-  const e=$('detail');if(!sel){e.hidden=true;for(const k of['plan','day','fam'])$('b-'+k).setAttribute('aria-pressed',false);return}e.hidden=false;let h='';
+  const e=$('detail');if(!sel){e.hidden=true;for(const k of['plan','fam'])$('b-'+k).setAttribute('aria-pressed',false);return}e.hidden=false;let h='';
   if(PANEL[sel.kind])h=PANEL[sel.kind].html();
   else if(sel.kind==='food')h=foodCard(sel.q);
   else if(sel.kind==='lift'){const l=L.get(sel.ids[0])||{},g=sel.lift?.p;
@@ -392,7 +392,7 @@ function detail(){
       if(r.l>200&&hi-lo>15){let s=0;const pt=r.p.map((p,i)=>{if(i)s+=Math.hypot(p[0]-r.p[i-1][0],p[1]-r.p[i-1][1]);return[s,p[2]]});if(z[0]<z.at(-1))pt.forEach(p=>p[0]=s-p[0]),pt.reverse();
         h+=`<svg class="prof" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40${pt.map(p=>`L${(p[0]/s*100).toFixed(1)} ${(36-(p[1]-lo)/(hi-lo)*33).toFixed(1)}`).join('')}L100 40z" fill="${COL[d]||'#111'}"/></svg>`}}
   }
-  e.innerHTML=h+'<button id="shut" aria-label="Close details">×</button>';e.scrollTop=0;PANEL[sel.kind]?.wire();for(const k of['plan','day','fam'])$('b-'+k).setAttribute('aria-pressed',sel.kind===k);if($('goski')){const r=sel.runs[0];$('goski').onclick=()=>goSki(r)}$('shut').onclick=()=>{sel=null;day=null;play=null;detail();size();draw()};size();
+  e.innerHTML=h+'<button id="shut" aria-label="Close details">×</button>';e.scrollTop=0;PANEL[sel.kind]?.wire();for(const k of['plan','fam'])$('b-'+k).setAttribute('aria-pressed',sel.kind===k);if($('goski')){const r=sel.runs[0];$('goski').onclick=()=>goSki(r)}$('shut').onclick=()=>{sel=null;day=null;play=null;detail();size();draw()};size();
 }
 
 /* list */
@@ -585,7 +585,7 @@ function routePaint(g){if(!route)return;const go=(p,c,w,d=[])=>{g.beginPath();p.
   [[route.pts[0],'Start'],[route.pts.at(-1),'Finish']].forEach(([p,t])=>{const q=proj(p),X=sx(q),Y=sy(q);g.beginPath();g.arc(X,Y,7,0,7);g.fillStyle='#7a1fd1';g.fill();g.lineWidth=3;g.strokeStyle='#fff';g.stroke();g.font='700 14px '+FF;const w=g.measureText(t).width+12;g.fillStyle='#7a1fd1';box(X-w/2,Y-34,w,21,5);g.fill();g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.fillText(t,X,Y-23);for(let i=-w/2;i<=w/2;i+=9)used.push([X+i,Y-23]);used.push([X,Y])})}
 const PANEL={plan:PLAN,day:DAY,fam:FAM};
 function openPanel(k){if(sel?.kind===k){sel=null;day=null;play=null;detail();size();draw();return}endSki();endPlay();day=null;if(eat)setEat(false);if(innerWidth<800)setList(false);sel={kind:k,geo:[],ids:[],runs:[]};detail();size();draw()}
-for(const k of['plan','day','fam'])$('b-'+k).onclick=()=>openPanel(k);
+for(const k of['plan','fam'])$('b-'+k).onclick=()=>openPanel(k);
 $('live').onclick=()=>{if(sel?.kind!=='fam')openPanel('fam')};
 
 function size(){const b=$('mapbox').getBoundingClientRect(),d=Math.min(3,devicePixelRatio||1);if(b.width===W&&b.height===H)return;const was=W;W=b.width;H=b.height;cv.width=Math.round(W*d);cv.height=Math.round(H*d);fc.width=cv.width;fc.height=cv.height;if(W&&H){if(!was)start();else{kmin=Math.max(wide(),Math.min(kmin,v.k));v.k=Math.max(v.k,wide());clampv()}}draw()}
@@ -594,8 +594,8 @@ if(HOSTED){$('refresh').hidden=false;$('refresh').onclick=refresh;$('gps').hidde
   if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});addEventListener('online',refresh)}
 else $('when').style.gridColumn='2';
-{let k='classic';try{k=localStorage.getItem(KEY+'-view')||k}catch{}setView(VW[k]?k:'classic')}setList(false);apply();const szo=new ResizeObserver(size);szo.observe($('mapbox'));size();document.fonts?.ready.then(draw);
-look();if(HOSTED){const r=read('-rec');if(r&&Date.now()/1000-r.t<14*3600)rec=r;else if(r)store('-rec',null);if(fam.on){famStart();famDraw()}if(rec||fam.on)gpsNeed();const j=location.hash.match(/^#join-([0-9A-Za-z]+)$/);if(j&&!fam.on){fam.code=clean(j[1]);history.replaceState(null,'',location.pathname);openPanel('fam')}else if(rec)openPanel('day')}
+setView('classic');setList(false);apply();const szo=new ResizeObserver(size);szo.observe($('mapbox'));size();document.fonts?.ready.then(draw);
+look();if(HOSTED){store('-rec',null);if(fam.on){famStart();famDraw()}if(rec||fam.on)gpsNeed();const j=location.hash.match(/^#join-([0-9A-Za-z]+)$/);if(j&&!fam.on){fam.code=clean(j[1]);history.replaceState(null,'',location.pathname);openPanel('fam')}}
 if(HOSTED)refresh();setInterval(()=>{const n=night,g=glow;sunNow();{const a=shutAt;if(M.fmt==='dor'){const now=fnow().m,same=day_(pd(S.Date))===day_(new Date);if(S.Lifts.filter(l=>same&&l.CloseTime&&now>=mins(l.CloseTime)&&/^open$/i.test(l.Status)).map(l=>l.Id).join('')!==a)apply()}}if(Math.abs(n-night)+Math.abs(g-glow)>.004)draw();stamp();if(eat){draw();if(!$('list').hidden&&document.activeElement!==$('q'))rows()}},60000);
 addEventListener('resize',()=>setList(listOpen));
 }

@@ -18,13 +18,13 @@ h1{margin:0 18px 12px;font-size:30px;line-height:1.1;font-weight:700}
 #m a{position:relative;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;color:#fff;text-decoration:none;isolation:isolate;padding:80px 18px 16px}
 #m a:last-child{padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
 #m img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%;z-index:-2;transition:transform .5s}
+#m a{transition:filter .25s,opacity .25s}
+#m:has(.on) a:not(.on){filter:grayscale(1) brightness(.6)}#m .on img{transform:scale(1.03)}
 #m a::after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(#0a2e2400 35%,#0a2e24b3 66%,#0a2e24f2)}
-#m a:active img{transform:scale(1.03)}
 #m h2{margin:0;font-size:38px;line-height:1.05;font-weight:700}
 #m p{margin:4px 0 0}#m b{font-weight:700}#m small{font-size:15px;color:#d3e4dc}
 :focus-visible{outline:4px solid #ffd000;outline-offset:-4px}
 iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#fbfcfd}
-@media(hover:hover){#m a:hover img{transform:scale(1.03)}}
 @media(min-width:800px){#m{grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);grid-auto-rows:auto}#m a,#m a:last-child{padding:28px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -61,11 +61,17 @@ async function keep(c){
   }catch{c.s=navigator.onLine?'':'Not saved yet';foot(c)}
 }
 for(const c of C)load(c);
+// the highlighted mountain keeps its color and the other goes grey: on touch, hover, keyboard focus and while it opens
+const pick=a=>{for(const e of $('m').children)e.classList.toggle('on',e===a)},A=e=>e.target.closest?.('a')||null;let opening=false;
+for(const t of['pointerdown','pointerover','focusin'])$('m').addEventListener(t,e=>{if(!opening&&(t!=='focusin'||e.target.matches(':focus-visible')))pick(A(e))});
+for(const t of['pointerleave','pointercancel','focusout'])$('m').addEventListener(t,()=>{if(!opening&&!(t==='pointerleave'&&$('m').querySelector(':focus-visible')))setTimeout(()=>opening||pick(null),t==='pointerleave'?120:0)});
+const reset=()=>{opening=false;pick(null)};
+if(HOSTED)$('m').onclick=e=>{const a=A(e);if(!a||e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();if(opening)return;opening=true;pick(a);setTimeout(()=>{location.href=a.href;setTimeout(reset,4000)},matchMedia('(prefers-reduced-motion:reduce)').matches?0:260)};
 if(HOSTED&&'serviceWorker'in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});(async()=>{for(const c of C)await keep(c)})()}
-addEventListener('pageshow',e=>{if(e.persisted)C.forEach(load)});document.addEventListener('visibilitychange',()=>{if(!document.hidden)C.forEach(load)});setInterval(()=>C.forEach(c=>show(c,c.cur)),60000);
+addEventListener('pageshow',e=>{reset();if(e.persisted)C.forEach(load)});document.addEventListener('visibilitychange',()=>{if(!document.hidden)C.forEach(load)});setInterval(()=>C.forEach(c=>show(c,c.cur)),60000);
 // in the preview copy the maps open inside this page
-if(!HOSTED){let f=null;const shut=()=>{if(f){f.remove();f=null;document.querySelector('main').hidden=false}};
-  $('m').onclick=e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();f=document.createElement('iframe');f.title=C.find(c=>c.id===a.dataset.i).name+' map';f.src=a.getAttribute('href');document.body.append(f)};
+if(!HOSTED){let f=null;const shut=()=>{if(f){f.remove();f=null;reset();document.querySelector('main').hidden=false}};
+  $('m').onclick=e=>{const a=e.target.closest('a');if(!a||opening)return;e.preventDefault();opening=true;pick(a);setTimeout(()=>{f=document.createElement('iframe');f.title=C.find(c=>c.id===a.dataset.i).name+' map';f.src=a.getAttribute('href');document.body.append(f)},260)};
   addEventListener('message',e=>{if(f&&e.source===f.contentWindow&&e.data==='skimap-home')shut()})}
 }
 </script>
