@@ -3,7 +3,7 @@
  "short_name": "Beaver Creek",
  "id": "./",
  "start_url": "./",
- "scope": "./",
+ "scope": "../",
  "display": "standalone",
  "background_color": "#fbfcfd",
  "theme_color": "#0d3b2e",
