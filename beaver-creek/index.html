@@ -33,7 +33,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
 .fab [aria-pressed=true]{background:#1467d8}.fab [aria-pressed=true] svg{stroke:#fff}
 #views{position:absolute;left:12px;top:12px;display:flex;background:#fff;border-radius:24px;padding:3px;box-shadow:0 1px 5px #0004}#views button{border:0;background:none;min-height:42px;padding:0 16px;border-radius:21px;font-weight:700}#views [aria-pressed=true]{background:var(--pine);color:#fff}
 #key{position:absolute;left:12px;bottom:26px;font-size:14px;background:#ffffffe0;border-radius:8px;padding:0 12px}#key summary{min-height:40px;display:flex;align-items:center;font-weight:700;font-size:16px;cursor:pointer;list-style:none}#key summary::-webkit-details-marker{display:none}#key[open]{padding-bottom:8px}
-#key span{display:flex;align-items:center;gap:8px}#key i{width:26px;border-top:4px solid #1c62c4}#key .c i{border-top:2px dashed #7e8a94}#key .p i{border-top:4px dashed #1c62c4}#key .l i{border-top:5px solid #55b800;box-shadow:0 0 0 1px #17330a}#key .x i{border-top:5px solid #8e1f3c}
+#key span{display:flex;align-items:center;gap:8px}#key i{width:26px;border-top:4px solid #1c62c4}#key .c i{border-top:2px dashed #7e8a94}#key .p i{border-top:4px dashed #1c62c4}#key .l i{border-top:5px solid #ffd000;box-shadow:0 0 0 1px #2b2400}#key .x i{height:5px;border:0;background:repeating-linear-gradient(90deg,#e3cf86 0 6px,#3a3520 6px 10px);box-shadow:0 0 0 1px #3a3520}
 #mapbox:has(#near:not([hidden])) #key,#app:has(#detail:not([hidden])) #key,#app:has(#showlist[aria-expanded=true]) #key{display:none}
 #near{position:absolute;left:12px;right:70px;bottom:26px;background:#fff;border-radius:10px;box-shadow:0 1px 6px #0003;padding:8px 12px;font-size:16px;width:fit-content}
 #credit{position:absolute;right:6px;bottom:2px;font-size:11px;color:#44534d;background:#ffffffb0;padding:0 4px;border-radius:3px}#credit a{color:inherit}
@@ -117,7 +117,7 @@ const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=
 const COL={Green:'#0b8a45',Blue:'#1c62c4',Black:'#111',DoubleBlack:'#111',Extreme:'#111',TerrainPark:'#d9670a'};
 const DN={Green:'Green',Blue:'Blue',Black:'Black',DoubleBlack:'Double black',Extreme:'Extreme terrain',TerrainPark:'Terrain park'};
 const RANK=['Green','TerrainPark','Blue','Black','DoubleBlack','Extreme'];
-const ICON=d=>`<svg class="d" viewBox="0 0 14 14" role="img" aria-label="${DN[d]||''}">${{Green:'<circle cx="7" cy="7" r="6.5" fill="#0b8a45"/>',Blue:'<path d="M1 1h12v12H1z" fill="#1c62c4"/>',Black:'<path d="M7 0l6 7-6 7-6-7z" fill="#111"/>',TerrainPark:'<rect y="3" width="14" height="8" rx="4" fill="#d9670a"/>',Lift:'<path d="M0 4l14-3M7 2.5V7M3 7h8v5H3z" fill="none" stroke="#b3261e" stroke-width="1.8"/>'}[d]||'<path d="M3.5 1L7 7l-3.500 6L0 7zM10.500 1L14 7l-3.500 6L7 7z" fill="#111"/>'}</svg>`;
+const ICON=d=>`<svg class="d" viewBox="0 0 14 14" role="img" aria-label="${DN[d]||''}">${{Green:'<circle cx="7" cy="7" r="6.5" fill="#0b8a45"/>',Blue:'<path d="M1 1h12v12H1z" fill="#1c62c4"/>',Black:'<path d="M7 0l6 7-6 7-6-7z" fill="#111"/>',TerrainPark:'<rect y="3" width="14" height="8" rx="4" fill="#d9670a"/>',Lift:'<path d="M0 4l14-3M7 2.5V7M3 7h8v5H3z" fill="none" stroke="#14201c" stroke-width="1.8"/>'}[d]||'<path d="M3.5 1L7 7l-3.500 6L0 7zM10.500 1L14 7l-3.500 6L7 7z" fill="#111"/>'}</svg>`;
 const KEY='skimap-'+M.id;
 const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch{return null}},save=v=>{try{localStorage.setItem(KEY,JSON.stringify(v))}catch{}};
 const pd=s=>new Date(String(s).replace(/(\.\d{3})\d+/,'$1'));
@@ -203,8 +203,8 @@ function paint(){
   const O=R.filter(r=>r.st==='open'||r.st==='part');
   for(const r of O){path(r.v);cx.strokeStyle='#fff';cx.lineWidth=3*z+(cls?2:3);cx.stroke()}
   for(const r of O){path(r.v);cx.strokeStyle=COL[r.dd]||'#111';cx.lineWidth=3*z;if(r.st==='part')cx.setLineDash([5*z,5.5*z]);cx.stroke();cx.setLineDash([])}
-  for(const l of M.lifts){const o=l.st==='open';if(l.t==='magic_carpet'&&v.k<.3)continue;path(l.v);cx.strokeStyle=o?'#17330a':'#3d0c19';cx.lineWidth=o?5.4:4;cx.stroke();path(l.v);cx.strokeStyle=o?'#6fd30f':'#a8284a';cx.lineWidth=o?3.2:2;cx.stroke()}
-  if(sel){for(const{v:p}of sel.geo){path(p);cx.strokeStyle='#14201c';cx.lineWidth=3*z+9;cx.stroke();path(p);cx.strokeStyle='#ffd23f';cx.lineWidth=3*z+6;cx.stroke();path(p);cx.strokeStyle=sel.col;cx.lineWidth=3*z;cx.stroke()}}
+  for(const l of M.lifts){const o=l.st==='open';if(l.t==='magic_carpet'&&v.k<.3)continue;path(l.v);cx.strokeStyle=o?'#2b2400':'#3a3520';cx.lineWidth=o?6:3.6;cx.stroke();path(l.v);cx.strokeStyle=o?'#ffd000':'#e3cf86';cx.lineWidth=o?3.8:1.8;if(!o)cx.setLineDash([6,5]);cx.stroke();cx.setLineDash([])}
+  if(sel){for(const{v:p}of sel.geo){path(p);cx.strokeStyle='#14201c';cx.lineWidth=3*z+9;cx.stroke();path(p);cx.strokeStyle='#ff4fa8';cx.lineWidth=3*z+6;cx.stroke();path(p);cx.strokeStyle=sel.col;cx.lineWidth=3*z;cx.stroke()}}
   used=[];routePaint(cx);if(day?.c){trackOn(cx,sx,sy,play?play.i||0:1e9,Math.max(2.6,Math.min(5,v.k*26)));if(play){const i=play.i||0,p=proj([day.p[i][1],day.p[i][2],0,day.c.z[i]]);cx.beginPath();cx.arc(sx(p),sy(p),9,0,7);cx.fillStyle='#fff';cx.fill();cx.lineWidth=4;cx.strokeStyle='#ff5a1f';cx.stroke()}}if(ski||play){paintFx(tick);return}if(eat)foodPins();else pins();if(cls&&!eat)plaques();(cls?chips:labels)(eat?[]:R);
   if(me){const X=sx(me.v),Y=sy(me.v);cx.beginPath();cx.arc(X,Y,Math.max(12,me.a*v.k),0,7);cx.fillStyle='#1467d830';cx.fill();cx.beginPath();cx.arc(X,Y,8,0,7);cx.fillStyle='#1467d8';cx.fill();cx.lineWidth=3;cx.strokeStyle='#fff';cx.stroke()}
   famPaint(cx);
@@ -223,9 +223,9 @@ function plaques(){cx.textAlign='center';cx.textBaseline='middle';for(const q of
   for(let a=-w/2;a<=w/2;a+=10)used.push([K+a,y+8],[K+a,y+20],[K+a,y+32])}}
 // lift pins: minutes when the resort reports a wait, otherwise a tick or a cross
 function pins(){cx.textAlign='center';cx.textBaseline='middle';for(const l of M.lifts){if(l.t==='magic_carpet'&&v.k<.5)continue;const a=l.p[0][2]<l.p.at(-1)[2]?l.v[0]:l.v.at(-1),X=sx(a),Y=sy(a);if(X<-20||Y<-10||X>W+20||Y>H+40)continue;
-  const o=l.st==='open',m=o?L.get(l.i)?.WaitTimeInMinutes:null,r=v.k<.09?9:12,c=!o?'#8e1f3c':m>=15?'#c2410c':m>=5?'#a16a00':'#2c7d06',cy=Y-r*1.75;
-  cx.beginPath();cx.moveTo(X,Y);cx.quadraticCurveTo(X-r*.35,Y-r*.7,X-r*.86,cy+r*.5);cx.arc(X,cy,r,Math.PI*.83,Math.PI*.17);cx.quadraticCurveTo(X+r*.35,Y-r*.7,X,Y);cx.fillStyle=c;cx.fill();cx.strokeStyle='#fff';cx.lineWidth=1.8;cx.stroke();
-  cx.fillStyle='#fff';if(m!=null){cx.font=`700 ${r+3}px ${FF}`;cx.fillText(m,X,cy+.5)}else{cx.lineWidth=2.2;cx.beginPath();const s=r*.38;if(o){cx.moveTo(X-s,cy);cx.lineTo(X-s*.2,cy+s*.8);cx.lineTo(X+s*1.1,cy-s*.8)}else{cx.moveTo(X-s,cy-s);cx.lineTo(X+s,cy+s);cx.moveTo(X+s,cy-s);cx.lineTo(X-s,cy+s)}cx.stroke()}
+  const o=l.st==='open',m=o?L.get(l.i)?.WaitTimeInMinutes:null,r=v.k<.09?9:12,c=!o?'#8e1f3c':m>=15?'#c2410c':'#ffd000',ik=c==='#ffd000'?'#14201c':'#fff',cy=Y-r*1.75;
+  cx.beginPath();cx.moveTo(X,Y);cx.quadraticCurveTo(X-r*.35,Y-r*.7,X-r*.86,cy+r*.5);cx.arc(X,cy,r,Math.PI*.83,Math.PI*.17);cx.quadraticCurveTo(X+r*.35,Y-r*.7,X,Y);cx.fillStyle=c;cx.fill();cx.strokeStyle=c==='#ffd000'?'#2b2400':'#fff';cx.lineWidth=1.8;cx.stroke();
+  cx.fillStyle=cx.strokeStyle=ik;if(m!=null){cx.font=`700 ${r+3}px ${FF}`;cx.fillText(m,X,cy+.5)}else{cx.lineWidth=2.2;cx.beginPath();const s=r*.38;if(o){cx.moveTo(X-s,cy);cx.lineTo(X-s*.2,cy+s*.8);cx.lineTo(X+s*1.1,cy-s*.8)}else{cx.moveTo(X-s,cy-s);cx.lineTo(X+s,cy+s);cx.moveTo(X+s,cy-s);cx.lineTo(X-s,cy+s)}cx.stroke()}
   used.push([X,cy],[X,Y-4],[X-r*.6,cy],[X+r*.6,cy])}}
 // food
 const FK={open:'Open now',later:'Opens later today',shut:'Closed now',soon:'Not open yet this season',ask:'Check hours'};
@@ -272,14 +272,14 @@ function chips(R){const fs=v.k>.3?14:13,c=[],done=new Map;
       const A=p[Math.max(0,i-2)],B=p[Math.min(p.length-1,i+1)];let a=Math.atan2(sy(B)-sy(A),sx(B)-sx(A));if(a>Math.PI/2)a-=Math.PI;if(a<-Math.PI/2)a+=Math.PI;
       const off=lift?0:-(h*.5+3),cxx=X-Math.sin(a)*off,cyy=Y+Math.cos(a)*off,ds2=[],n=Math.ceil(w/h);for(let j=0;j<=n;j++){const q=(j/n-.5)*w;ds2.push([cxx+Math.cos(a)*q,cyy+Math.sin(a)*q])}
       if(ds2.some(k=>used.some(z=>(z[0]-k[0])**2+(z[1]-k[1])**2<(h*1.02)**2)))continue;used.push(...ds2);done.set(id,1);
-      cx.save();cx.translate(cxx,cyy);cx.rotate(a);cx.fillStyle=lift?(open?'#2c7d06':'#8e1f3c'):open?'#fffffff5':'#eef1f3cc';box(-w/2,-h/2,w,h,3.5);cx.fill();
-      if(!lift)sym(d,-w/2+5+ic*.42,0,fs*.36,open?COL[d]:'#77828a');cx.textAlign='left';cx.fillStyle=lift?'#fff':open?'#14201c':'#4d5960';cx.font=f;cx.fillText(t,-w/2+5+ic,.5);
-      if(!open&&!lift){cx.strokeStyle='#8e1f3c';cx.lineWidth=1.2;cx.beginPath();cx.moveTo(-w/2+5+ic,1);cx.lineTo(w/2-5,1);cx.stroke()}cx.restore();break}}}
+      cx.save();cx.translate(cxx,cyy);cx.rotate(a);cx.fillStyle=lift?(open?'#ffd000':'#e6dfc4'):open?'#fffffff5':'#eef1f3cc';box(-w/2,-h/2,w,h,3.5);cx.fill();
+      if(!lift)sym(d,-w/2+5+ic*.42,0,fs*.36,open?COL[d]:'#77828a');cx.textAlign='left';cx.fillStyle=lift?(open?'#14201c':'#5b5438'):open?'#14201c':'#4d5960';cx.font=f;cx.fillText(t,-w/2+5+ic,.5);
+      if(!open){cx.strokeStyle='#8e1f3c';cx.lineWidth=1.2;cx.beginPath();cx.moveTo(-w/2+5+ic,1);cx.lineTo(w/2-5,1);cx.stroke()}cx.restore();break}}}
 function labels(R){
   const fs=v.k>.3?15:13,done=new Map;cx.font=`700 ${fs}px 'Barlow Semi Condensed',sans-serif`;cx.textAlign='center';cx.textBaseline='middle';
   const c=[];
   for(const r of R)if(r.n){const s=r.st==='open'||r.st==='part';if(!s&&v.k<.17)continue;c.push([(sel?.name===r.n?1e6:0)+(s?1e4:0)+r.l,r.v,(({Green:'●',Blue:'■',Black:'◆',DoubleBlack:'◆◆',Extreme:'◆◆',TerrainPark:'⬬'})[r.dd]||'')+' '+r.n,s?COL[r.dd]:'#5d6972',r.l,r.n])}
-  for(const l of M.lifts){const n=l.n.replace(/ Express.*| Lift$/,'');c.push([l.st==='open'?1.2e4:500,l.v,n,l.st==='open'?'#23690a':'#8e1f3c',Math.hypot(l.p[0][0]-l.p.at(-1)[0],l.p[0][1]-l.p.at(-1)[1]),'L'+n])}
+  for(const l of M.lifts){const n=l.n.replace(/ Express.*| Lift$/,'');c.push([l.st==='open'?1.2e4:500,l.v,n,l.st==='open'?'#14201c':'#5b5438',Math.hypot(l.p[0][0]-l.p.at(-1)[0],l.p[0][1]-l.p.at(-1)[1]),'L'+n])}
   c.sort((a,b)=>b[0]-a[0]);
   for(const[,p,t,col,len,id]of c){
     const w=cx.measureText(t).width;if(len*v.k<w*1.05&&!(sel&&id===sel.name))continue;
@@ -292,7 +292,7 @@ function labels(R){
       const nx=-Math.sin(a)*-(fs*.85),ny=Math.cos(a)*-(fs*.85),dots=[],n=Math.ceil(w/fs);
       for(let j=0;j<=n;j++){const q=(j/n-.5)*w;dots.push([X+nx+Math.cos(a)*q,Y+ny+Math.sin(a)*q])}
       if(dots.some(d=>used.some(u=>(u[0]-d[0])**2+(u[1]-d[1])**2<(fs*1.05)**2)))continue;
-      used.push(...dots);done.set(id,1);cx.save();cx.translate(X+nx,Y+ny);cx.rotate(a);cx.lineWidth=4;cx.strokeStyle='#fbfcfdee';cx.strokeText(t,0,0);cx.fillStyle=col;cx.fillText(t,0,0);cx.restore();break;
+      used.push(...dots);done.set(id,1);cx.save();cx.translate(X+nx,Y+ny);cx.rotate(a);cx.lineWidth=4;cx.strokeStyle=col==='#14201c'?'#ffd000':col==='#5b5438'?'#e6dfc4':'#fbfcfdee';cx.strokeText(t,0,0);cx.fillStyle=col;cx.fillText(t,0,0);cx.restore();break;
     }
   }
 }
@@ -362,7 +362,7 @@ const segd=(p,q)=>{let m=1e9;for(let i=1;i<p.length;i++){const[a,b]=[p[i-1],p[i]
 function near(q,max){let b=null,m=max;for(const r of M.runs)if(shown(r)){const d=segd(r.v,q)-(r.st==='open'||r.st==='part'?3/v.k:0)-(r.n?2/v.k:0);if(d<m){m=d;b=r}}for(const l of M.lifts){const d=segd(l.v,q);if(d<m){m=d;b=l}}return b}
 const SW={open:'Open',closed:'Closed',part:'Partly open',none:'Not on the resort report'};
 const pickRun=r=>({kind:'run',name:r.n,geo:[r],runs:[r],col:COL[r.dd]||'#111',ids:r.i});
-const pickLift=l=>({kind:'lift',name:'L'+l.n.replace(/ Express.*| Lift$/,''),geo:[l],lift:l,ids:[l.i],col:'#6fd30f'});
+const pickLift=l=>({kind:'lift',name:'L'+l.n.replace(/ Express.*| Lift$/,''),geo:[l],lift:l,ids:[l.i],col:'#ffd000'});
 function choose(s,go){sel=s;detail();if(go&&s.geo.length){if(innerWidth<800)setList(false);size();glide(()=>{const p=s.geo.flatMap(o=>o.v),X=p.map(q=>q[0]),Y=p.map(q=>q[1]),a=Math.min(...X),b=Math.max(...X),c=Math.min(...Y),d=Math.max(...Y);v.x=(a+b)/2;v.y=(c+d)/2;v.k=Math.max(kmin,Math.min(s.kind==='food'?.2:.9,.7*W/(b-a+80),.7*H/(d-c+80)));clampv()},750)}draw()}
 const ft=m=>Math.round(m*3.28084).toLocaleString('en-US')+' ft',clk=s=>{const[h,m]=String(s).split(':');return isNaN(h)?'':`${h%12||12}:${m} ${h<12?'AM':'PM'}`};
 function detail(){
